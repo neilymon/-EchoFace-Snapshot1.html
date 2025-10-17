@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Modern Scribe — Field Report #EF‑0001: #EchoFace</title>
+<style>
+  :root{--bg:#0b0f14;--card:#0f1622;--ink:#e7eef7;--muted:#9fb3c8;--accent:#7bd3ff;--line:rgba(255,255,255,.08)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:980px;margin:0 auto;padding:18px}
+  header{position:sticky;top:0;background:linear-gradient(180deg,rgba(11,15,20,.9),rgba(11,15,20,.6)),url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M0 8h16" stroke="%23121a29"/></svg>');backdrop-filter:saturate(1.2) blur(6px);border-bottom:1px solid var(--line);z-index:3}
+  header .wrap{display:flex;align-items:center;gap:14px}
+  .brand{font-weight:700;letter-spacing:.6px}
+  .badge{font-size:12px;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:999px}
+  .post{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .media{position:relative;}
+  video,#canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #canvas{pointer-events:none}
+  .media .controls{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;z-index:2}
+  .btn{background:#0d1420;border:1px solid var(--line);color:var(--ink);padding:8px 12px;border-radius:12px;font-size:14px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.sec{background:transparent}
+  .panel{padding:16px;border-top:1px solid var(--line)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:14px}
+  .title{font-size:24px;margin:0 0 6px 0}
+  .byline{display:flex;align-items:center;gap:10px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#23324b,#111927);border:1px solid var(--line)}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:4px 8px;border-radius:999px}
+  .cols{display:grid;grid-template-columns:1fr;gap:18px}
+  @media (min-width:900px){.cols{grid-template-columns:2fr 1fr}}
+  .note{font-size:13px;color:var(--muted)}
+  .gallery{display:flex;gap:8px;overflow:auto}
+  .thumb{width:120px;height:68px;object-fit:cover;border:1px solid var(--line);border-radius:10px}
+  .scanline{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(180,220,255,.08),transparent);mix-blend-mode:screen;animation:scan 3.6s infinite}
+  @keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+  footer{margin:24px 0 40px;color:var(--muted);text-align:center}
+  .authorOnly{display:none}
+  .lock{margin-left:auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">Modern Scribe</div>
+    <div class="badge">Field Report #EF‑0001</div>
+    <div class="badge">San Francisco</div>
+    <div class="badge">Oct 17, 2025</div>
+    <button class="btn sec lock" id="author" title="Enable author‑only controls">Author</button>
+  </div>
+</header>
+
+<main class="wrap post">
+  <section class="card">
+    <div class="panel">
+      <h1 class="title">#EchoFace — “The reflection moves first.”</h1>
+      <div class="byline">
+        <div class="avatar" aria-hidden="true"></div>
+        <div>
+          <div><strong>Gabriel Lopez</strong> · <span class="note">The Modern Scribe</span></div>
+          <div class="meta"><span>Freelance journalist · miracle‑sighting desk</span> · <span>Encrypted post</span></div>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag">#EchoFace</span>
+        <span class="tag">#LucienVoss</span>
+        <span class="tag">#BroadcastDay3</span>
+        <span class="tag">#SynchronizedReflections</span>
+      </div>
+    </div>
+
+    <div class="media" style="aspect-ratio:16/9">
+      <video id="video" playsinline></video>
+      <canvas id="canvas"></canvas>
+      <div class="scanline" aria-hidden="true"></div>
+      <div class="controls">
+        <button class="btn" id="useCam">Use Webcam</button>
+        <label class="btn sec" for="file">Upload Clip</label>
+        <input id="file" type="file" accept="video/*" hidden />
+        <label class="btn sec authorOnly" for="imgfile" style="display:none">Upload .JPG</label>
+        <input id="imgfile" type="file" accept="image/jpeg" hidden multiple />
+        <button class="btn" id="toggleEcho">Echo: On</button>
+        <button class="btn" id="lead">Lead: 40ms</button>
+        <button class="btn" id="mark">Capture Frame</button>
+        <button class="btn" id="record">Record 5s</button>
+        <button class="btn sec" id="savePage" title="Export a self‑contained HTML with images embedded">Save Snapshot</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="note">Tip: In real sightings the echo smiles before the subject. Increase “Lead” and blink — watch which one blinks first.</div>
+    </div>
+  </section>
+
+  <section class="cols">
+    <article class="card">
+      <div class="panel">
+        <h3 style="margin-top:0">Transcript</h3>
+        <p>“Day three after the Broadcast. Reports of synchronized reflections are increasing. People say the mirrors are…alive. But the real story? Lucien Voss. He’s not giving interviews; he’s broadcasting sermons. If you’re watching this, you’ve already seen the footage. The man’s a lawyer, not a messiah.”</p>
+        <p>He rubs his face, laughs once, sharply. “Hell, maybe that’s the same thing now.”</p>
+        <p>He replays one of Voss’s transmissions, slowing the playback frame by frame. When Lucien raises his hand, a shimmer travels down his arm, a microscopic lag. <em>The reflection moves first, the man follows.</em> He zooms in on the glass behind Lucien’s head. For three frames, another Lucien is looking straight at the camera. The second one smiles wider.</p>
+        <p>“You ever get the feeling that the copy’s happier than the original?”</p>
+        <p class="note">— Gabriel Lopez</p>
+      </div>
+    </article>
+
+    <aside class="card">
+      <div class="panel">
+        <h3 style="margin-top:0">Evidence</h3>
+        <div id="strip" class="gallery"></div>
+        <hr style="border:none;border-top:1px solid var(--line);margin:14px 0"/>
+        <button class="btn" id="download">Download All Captures (ZIP)</button>
+        <p class="note">No uploads. Everything stays local to your device.</p>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Post Meta</h3>
+        <ul class="note" style="margin:0;padding-left:18px;line-height:1.7">
+          <li>Checksum: <code id="checksum">—</code></li>
+          <li>Views (local): <span id="views">0</span></li>
+          <li>Status: <span id="status">idle</span></li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer>
+  © Modern Scribe — “The copy smiles first.”
+</footer>
+
+<script>
+  // --- State
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  let echoOn = true;
+  let leadMs = 40; // how far the reflection leads the original
+  let usingCam = false;
+  let recorder = null, recChunks = [];
+
+  // AUTHOR MODE (hidden by default)
+  const PASS = 'lopez-echo-2025'; // change this to your secret phrase
+  const ALLOWED_FILES = [
+    // Add the exact .jpg names you want to allow, e.g.:
+    // 'gabriel-portrait-edit.jpg', 'gabriel-variant1.jpg'
+  ];
+  function isAllowedJPG(file){
+    const name = (file.name||'').toLowerCase();
+    const extOk = name.endsWith('.jpg') || name.endsWith('.jpeg');
+    const typeOk = (file.type === 'image/jpeg');
+    const nameOk = (ALLOWED_FILES.length ? ALLOWED_FILES.includes(name) : true); // if list empty, allow any .jpg
+    return extOk && typeOk && nameOk;
+  }
+
+  // show/hide author-only controls
+  document.getElementById('author').onclick = ()=>{
+    const ans = prompt('Enter author passphrase to enable image uploads:');
+    if(ans === PASS){
+      document.querySelectorAll('.authorOnly').forEach(el=> el.style.display='inline-flex');
+    } else if(ans !== null){
+      alert('Incorrect passphrase.');
+    }
+  };
+
+  // simple local views counter
+  const viewsEl = document.getElementById('views');
+  const v = (parseInt(localStorage.getItem('ef_views')||'0',10)+1); localStorage.setItem('ef_views', v); viewsEl.textContent = v;
+
+  // controls
+  document.getElementById('toggleEcho').onclick = ()=>{ echoOn = !echoOn; event.target.textContent = 'Echo: ' + (echoOn?'On':'Off'); };
+  document.getElementById('lead').onclick = ()=>{ leadMs = (leadMs>=120?20:leadMs+20); event.target.textContent = 'Lead: '+leadMs+'ms'; };
+  document.getElementById('useCam').onclick = useWebcam;
+  document.getElementById('file').onchange = loadFile;
+  const imgInput = document.getElementById('imgfile');
+  if(imgInput){ imgInput.onchange = loadImages; }
+  document.getElementById('mark').onclick = captureFrame;
+  document.getElementById('record').onclick = recordClip;
+  document.getElementById('download').onclick = downloadZip;
+  document.getElementById('savePage').onclick = exportSnapshot;
+
+  // checksum (of this HTML, crude)
+  (async()=>{
+    const html = document.documentElement.outerHTML;
+    const buf = new TextEncoder().encode(html);
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    const hex = [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16);
+    document.getElementById('checksum').textContent = hex;
+  })();
+
+  function setStatus(s){ document.getElementById('status').textContent = s; }
+
+  async function useWebcam(){
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}, audio:false});
+      usingCam = true; attachStream(stream);
+    }catch(e){ alert('Camera unavailable: '+e.message); }
+  }
+
+  function loadFile(ev){
+    const f = ev.target.files[0]; if(!f) return;
+    const url = URL.createObjectURL(f); usingCam = false; video.srcObject = null; video.src = url; video.loop = true; video.muted = true; video.play(); setStatus('playing file');
+  }
+
+  // Handle multiple JPEGs (author-only)
+  function loadImages(ev){
+    const files = Array.from(ev.target.files||[]).filter(isAllowedJPG);
+    if(!files.length){ alert('No allowed .jpg files selected.'); return; }
+    usingCam = false; video.pause(); video.srcObject = null; video.removeAttribute('src'); setStatus('image mode');
+    const strip = document.getElementById('strip');
+    files.forEach((f,i)=>{
+      const url = URL.createObjectURL(f);
+      const img = new Image(); img.className='thumb'; img.title=f.name; img.onload = ()=>{ if(i===0){ drawImageToCanvas(img); } };
+      img.onclick = ()=> drawImageToCanvas(img);
+      img.src = url; strip.prepend(img);
+    });
+  }
+  function drawImageToCanvas(img){
+    resize();
+    const iw = img.naturalWidth, ih = img.naturalHeight, cw = canvas.width, ch = canvas.height;
+    const scale = Math.max(cw/iw, ch/ih);
+    const w = iw*scale, h = ih*scale;
+    const x = (cw - w)/2, y = (ch - h)/2;
+    ctx.clearRect(0,0,cw,ch);
+    ctx.drawImage(img, x, y, w, h);
+  }
+
+  // echo renderer ...
+  const buffer = []; // {bmp,time}
+  const maxBufMs = 200; // 0.2s buffer window
+
+  function resize(){ const r = video.getBoundingClientRect(); canvas.width = r.width*devicePixelRatio; canvas.height = r.height*devicePixelRatio; }
+  addEventListener('resize', resize);
+
+  function tick(){
+    if(video.readyState >= 2){ resize();
+      const now = performance.now();
+      // draw base frame
+      ctx.save(); ctx.scale(-1,1); ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height); ctx.restore();
+      // push current into buffer
+      const bmp = captureToBitmap(); buffer.push({bmp,time:now});
+      // prune
+      while(buffer.length && (now - buffer[0].time) > maxBufMs) buffer.shift();
+      // find lead target (future relative to base) — we approximate by taking newest and drawing with lighten compositing
+      if(echoOn && buffer.length){
+        // compute index approximating leadMs ahead (use the freshest frame and fade blend)
+        const tLead = now - leadMs;
+        let best = buffer[0]; for(const f of buffer){ if(Math.abs(f.time - tLead) < Math.abs(best.time - tLead)) best = f; }
+        ctx.globalCompositeOperation = 'lighten';
+        ctx.globalAlpha = 0.85;
+        ctx.drawImage(best.bmp, 0, 0);
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        // subtle outline glow around faces by cheap vertical blur bands
+        ctx.fillStyle = 'rgba(180,220,255,0.06)';
+        for(let i=0;i<6;i++){ ctx.fillRect(0, (i/6)*canvas.height, canvas.width, 1); }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function captureToBitmap(){
+    // Mirror draw already applied; we copy pixels to an offscreen canvas for compositing
+    const off = new OffscreenCanvas(canvas.width, canvas.height);
+    const octx = off.getContext('2d');
+    octx.drawImage(canvas,0,0);
+    return off.transferToImageBitmap();
+  }
+
+  function captureFrame(){
+    const data = canvas.toDataURL('image/png');
+    const img = new Image(); img.src = data; img.className='thumb';
+    document.getElementById('strip').prepend(img);
+    // download single
+    const a = document.createElement('a'); a.download = 'echoface-'+Date.now()+'.png'; a.href = data; a.click();
+  }
+
+  async function recordClip(){
+    if(recorder){ return; }
+    const stream = canvas.captureStream(30);
+    recorder = new MediaRecorder(stream, {mimeType: 'video/webm;codecs=vp9'});
+    recChunks = [];
+    recorder.ondataavailable = e=>{ if(e.data.size) recChunks.push(e.data); };
+    recorder.onstop = ()=>{
+      const blob = new Blob(recChunks, {type:'video/webm'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='echoface-'+Date.now()+'.webm'; a.click();
+      recorder = null; setStatus('idle');
+    };
+    recorder.start(); setStatus('recording 5s');
+    setTimeout(()=>{ recorder && recorder.stop(); }, 5000);
+  }
+
+  async function downloadZip(){
+    // minimal zip (store) using JS; to keep single-file, we do a quick data-URL bundle
+    const imgs = Array.from(document.querySelectorAll('#strip img.thumb'));
+    if(!imgs.length) return alert('No captures yet.');
+    const bundle = await Promise.all(imgs.map(async(img,i)=>({name:`frame-${i+1}.png`, data: img.src})));
+    const text = JSON.stringify({title:'#EchoFace Captures', created: new Date().toISOString(), items: bundle}, null, 2);
+    const blob = new Blob([text], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'echoface_captures.json'; a.click();
+  }
+
+  // bootstrap once metadata can layout
+  const ro = new ResizeObserver(()=>resize()); ro.observe(document.querySelector('.media'));
+  requestAnimationFrame(tick);
+
+  // --- Export a self-contained HTML snapshot with images embedded as data URLs
+  async function exportSnapshot(){
+    setStatus('exporting');
+    // gather thumbnails as data URLs (ensure blobs are rasterized)
+    const thumbs = await Promise.all(Array.from(document.querySelectorAll('#strip img.thumb')).map(img=>imgToData(img)));
+    // capture the current main view from canvas
+    const mainData = canvas.toDataURL('image/png');
+
+    // minimal static HTML with the same look, gallery, and main image
+    const style = document.querySelector('style').innerHTML;
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>#EchoFace — Snapshot</title><style>${style}</style></head><body><header><div class="wrap"><div class="brand">Modern Scribe</div><div class="badge">Snapshot</div><div class="badge">Saved ${new Date().toLocaleString()}</div></div></header><main class="wrap post"><section class="card"><div class="media" style="aspect-ratio:16/9"><img src="${mainData}" alt="#EchoFace snapshot" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/></div><div class="panel"><div class="note">Self‑contained export. Interactivity (camera/upload) removed; images preserved below.</div></div></section><section class="cols"><article class="card"><div class="panel"><h3 style="margin-top:0">Transcript</h3>${document.querySelector('article.card .panel').innerHTML}</div></article><aside class="card"><div class="panel"><h3 style="margin-top:0">Evidence</h3><div class="gallery">${thumbs.map(src=>`<img class="thumb" src="${src}"/>`).join('')}</div><p class="note">All images are embedded as data URLs.</p></div></aside></section></main><footer>© Modern Scribe — “The copy smiles first.”</footer></body></html>`;
+
+    const blob = new Blob([html], {type:'text/html'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `echoface_snapshot_${Date.now()}.html`;
+    a.click();
+    setStatus('idle');
+  }
+
+  function imgToData(img){
+    return new Promise(resolve=>{
+      if(img.src.startsWith('data:')) return resolve(img.src);
+      const c = document.createElement('canvas');
+      const r = img.getBoundingClientRect();
+      c.width = img.naturalWidth || Math.max(1, r.width*devicePixelRatio);
+      c.height = img.naturalHeight || Math.max(1, r.height*devicePixelRatio);
+      const x = c.getContext('2d');
+      const temp = new Image(); temp.crossOrigin='anonymous'; temp.onload=()=>{ x.drawImage(temp,0,0,c.width,c.height); resolve(c.toDataURL('image/png')); };
+      temp.src = img.src;
+    });
+  }
+</script>
+</body>
+</html>
